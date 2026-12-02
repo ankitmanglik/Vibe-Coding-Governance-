@@ -104,7 +104,7 @@ Every Tier 1+ project **must** be recorded in the Project Register with: name, o
 
 7.7 Repositories **must** have secret scanning enabled where the platform supports it.
 
-## 8. Environments, backups, and destructive actions [EB-1 – EB-6]
+## 8. Environments, backups, and destructive actions [EB-1 – EB-7]
 
 8.1 Every Tier 1+ project **must** use version control (Git or the platform's version history) from the start, with a copy stored outside the User's device.
 
@@ -118,7 +118,11 @@ Every Tier 1+ project **must** be recorded in the Project Register with: name, o
 
 8.6 Infrastructure creation or teardown (for example `terraform apply/destroy`) **must** be performed only by the Engineering Owner after reviewing the planned changes.
 
-## 9. Working with AI output [VO-1 – VO-6, CL-1 – CL-4]
+8.7 Development, staging, and Production **must** use separate credentials. Backups **must** cover both database records and stored files, and restore tests **must** verify both in an isolated environment.
+
+8.8 Tier 2+ projects **must** have error tracking and alerts, and a rehearsed way to roll back to the previous release.
+
+## 9. Working with AI output [VO-1 – VO-6, CL-1 – CL-6]
 
 9.1 Users **must** make changes in small steps, check each step works, and save a version before the next.
 
@@ -136,7 +140,9 @@ Every Tier 1+ project **must** be recorded in the Project Register with: name, o
 
 9.8 Users **must** seek technical help when a problem recurs after three attempts, when the project's tier increases, or when they do not understand a proposed change.
 
-## 10. Security review before release [SR-1 – SR-6]
+9.9 Projects with logins or AI features **must** limit requests and usage per user, and every call to an outside service **must** have a timeout and a limited number of retries.
+
+## 10. Security review before release [SR-1 – SR-11]
 
 10.1 A Tier 2+ project **must not** be made available outside the building team until a Technical Reviewer has completed and signed the pre-launch security check ([link to PRO-02]).
 
@@ -147,8 +153,14 @@ Every Tier 1+ project **must** be recorded in the Project Register with: name, o
 - the app has been tested logged out, as a second user, and with invalid inputs;
 - state-changing requests are protected against CSRF;
 - payment and entitlement checks are enforced on the server;
-- loops and messaging have limits; and
-- backups and version history exist.
+- loops and messaging have limits;
+- backups and version history exist;
+- incoming data, uploads, and AI output are treated as untrusted;
+- payment notifications are verified and safe to receive twice;
+- AI features inside the app act only with the signed-in user's permissions; and
+- personal data is private in storage, caches, and logs, with a written retention period.
+
+10.2a The checks required depend on the project's features (logins, payments, personal data, AI features, uploads, automations), as listed in [link to Checklist E]. Checks for features the project does not have are recorded as not applicable.
 
 10.3 The security check **must** be repeated after any major change, and when a platform announces a security fix that may affect existing projects.
 

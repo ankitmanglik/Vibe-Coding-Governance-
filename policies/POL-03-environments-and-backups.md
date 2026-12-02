@@ -19,12 +19,15 @@ In the incident log, eight separate failures were the AI deleting something with
 
 - AI tools work on a development copy with test data, never directly on production. *(VC-01, VC-07, VC-08)*
 - Production data must not be reachable from the AI's environment: no production connection strings, no production keys ([AS-2](POL-02-access-and-secrets.md)).
+- Development, staging, and production each have their own credentials and databases. *(E-45)*
+- Database changes (migrations) are tried first on a staging copy with realistic data, never for the first time on production. *(E-12)*
 - Changes reach production only through a reviewed release ([RT-2](POL-01-risk-tiers-and-roles.md)).
 
 ## EB-3 Backups stored separately, and tested
 
 - Backups must live **somewhere the production key cannot delete**: a different account, project, or storage location. *(VC-08, VC-13)*
-- Test a restore at least once per quarter for Tier 2 and 3. A backup you have never restored is a hope, not a backup.
+- Back up database records **and** uploaded files; they usually live in different places and need separate backups. *(E-37)*
+- Test a restore at least once per quarter for Tier 2 and 3, into an isolated environment, and check that both the data and the files are really there. A backup you have never restored is a hope, not a backup. *(E-38)*
 - Turn on the platform's point-in-time recovery or deletion protection where offered. *(VC-07)*
 
 ## EB-4 A human confirms every destructive action
@@ -40,3 +43,8 @@ In the incident log, eight separate failures were the AI deleting something with
 ## EB-6 Infrastructure is for technical owners
 
 - Commands that create or destroy cloud infrastructure (for example `terraform apply/destroy`, `kubectl delete`, cloud CLI delete commands) are run only by the engineering owner, after reading the plan of what will change. *(VC-07)*
+
+## EB-7 Know when it breaks, and how to go back (Tier 2 and 3)
+
+- Error tracking, uptime checks, and alerts go to a named person. *(E-49)*
+- Rolling back to the previous release has been rehearsed, including whether the database and settings still work with the older version. *(E-50)*

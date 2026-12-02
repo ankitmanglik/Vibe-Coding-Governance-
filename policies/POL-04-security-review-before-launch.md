@@ -7,6 +7,8 @@
 - **Authorization** checks *what you're allowed to see* (your orders, not someone else's).
 - **Row Level Security (RLS)** is a database setting that makes each row of data visible only to the right people. Without it, any logged-in (or even logged-out) user can read the whole table.
 - **CSRF** (cross-site request forgery) is a trick where another website makes a logged-in user's browser do something without them knowing.
+- A **webhook** is a message another service sends to your app, such as "this customer just paid".
+- **Untrusted input** is anything that comes from outside your server: forms, uploaded files, links, and text written by an AI model.
 
 Missing login and access checks were the most common failure in the incident log, affecting thousands of apps. *(T3)*
 
@@ -42,3 +44,28 @@ Testing only while logged in as yourself misses most access bugs. *(VC-16)* Befo
 ## SR-6 Re-check old projects after platform fixes
 
 - When a platform announces a security fix, check whether it applies to existing projects or only new ones, and re-run the security check on your older projects. *(VC-17)*
+
+## SR-7 Feature checks match what the app does
+
+- Before launch, the builder lists the app's features (logins, payments, personal data, AI features, uploads, automations) using [Checklist E](../checklists/E-launch-checks-by-feature.md#step-1-which-items-apply-to-me). Every check tagged with one of those features must pass; checks for features the app doesn't have are recorded as N/A.
+- A new feature added after launch (for example, adding payments to a free app) triggers the checks for that feature before it goes live.
+
+## SR-8 Treat everything users send as untrusted
+
+- The server validates all incoming data, and database queries are parameterized. *(E-7, E-20)*
+- Text from users or from an AI model is shown as plain text, never run as code or HTML. *(E-21)*
+- Uploads are limited by type, size, and processing; links the app fetches can't reach internal addresses. *(E-22, E-23)*
+
+## SR-9 Payment messages are verified
+
+- Payment webhooks check the provider's signature, and duplicate, late, or out-of-order events can't grant access or charge twice. *(E-30, E-31)*
+- Prices and discounts are calculated on the server. Failed renewals, cancellations, and refunds are tested before launch. *(E-29, E-32)*
+
+## SR-10 AI features act as the user, not as an admin
+
+- An AI model or agent inside the app may only see and do what the signed-in user can. It never holds an admin or service key that bypasses access rules. *(E-25)*
+
+## SR-11 Personal data stays private, including in files, caches, and logs
+
+- File storage is private by default; caches never serve one user's page to another; logs don't contain secrets or personal details. *(E-33, E-34, E-35)*
+- The project records how long each kind of data is kept and how a person's records and files are deleted on request. *(E-36)*
