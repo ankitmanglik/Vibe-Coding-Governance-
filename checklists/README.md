@@ -10,5 +10,6 @@ Print them, copy them into your notes app, or paste them into a chat with Claude
 | [B. Every session](B-every-session.md) | At the start and end of each time you sit down to build | 2 min |
 | [C. Before you share it](C-before-you-share.md) | Before anyone else uses what you built | 30–60 min |
 | [D. Something went wrong](D-something-went-wrong.md) | The moment the AI does something you didn't expect | 2 min to start |
+| [E. Launch checks by feature](E-launch-checks-by-feature.md) | With A (to see what's coming) and C (to find your extra checks). The full 50-item list, sorted by what your app does | 5 min to pick, then varies |
 
 **The golden rule:** if any answer is "no" or "I don't know", stop and fix it or ask for help. "I don't know" is a perfectly good answer: it means it's time to ask.

@@ -16,6 +16,8 @@ Produce findings that a technical reviewer can verify and a non-technical builde
 
 ## What to check
 
+First, work out which features the app has (logins, saves data, payments, personal data, AI features, uploads or URL fetching, scheduled jobs). Mark checks for missing features **N/A: no <feature>**. The full feature map is in `checklists/E-launch-checks-by-feature.md`.
+
 Work through each area. For each item record **Pass / Fail / Not verified / N/A**, with evidence (file and line, or the reason).
 
 ### 1. Secrets *(VC-05, 13, 15, 20, 21, 22)*
@@ -33,20 +35,46 @@ Work through each area. For each item record **Pass / Fail / Not verified / N/A*
 ### 3. Authorization and data access *(VC-15, 16, 17, 18, 21)*
 - For Supabase/Postgres: is RLS enabled on every table? Are policies scoped with `auth.uid()` or roles, or are any `true` / public?
 - For other backends: does every query filter by the current user or check ownership?
-- Can an ID in a URL or request be changed to reach another user's record (BOLA)?
+- Can an ID in a URL or request be changed to reach another user's record or file (BOLA)?
+- Can a user set their own role, or change a record's owner, through a request? *(E-18)*
+- Are database views and privileged functions (`SECURITY DEFINER`, service-role calls) safe, since they can bypass RLS? *(E-8)*
+- Are storage buckets private, and file links signed and expiring? *(E-33)*
+- Could personalized responses be stored in a shared cache? *(E-34)*
+
+### 3a. Untrusted input *(E-7, 20–23)*
+- Is incoming data validated on the server?
+- Is any SQL built by joining strings with user input instead of parameters?
+- Is user content or AI output rendered as raw HTML (`innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `|safe`)?
+- Are uploads limited by type (checked server-side), size, and processing?
+- Does any feature fetch a user-supplied URL without blocking internal addresses?
+
+### 3b. AI features inside the app *(E-25, 26)*
+- Does the app's AI or agent call tools or the database with the user's permissions, or with a service/admin key?
+- Are there per-user request limits and usage quotas on AI calls?
 
 ### 4. CSRF and request safety *(VC-04)*
 - Do state-changing requests have CSRF protection, or use an auth scheme that isn't vulnerable (for example, bearer tokens not sent automatically by the browser)?
 
 ### 5. Payments and paywalls *(VC-20)*
 - Is paid access checked on the server, from the payment provider's records?
+- Are prices and discounts calculated on the server? *(E-29)*
+- Do payment webhooks verify signatures, and is handling idempotent (duplicates and out-of-order events)? *(E-30, 31)*
 
 ### 6. Runaway protection *(VC-11, 28)*
 - Loops, retries, schedulers, webhooks, agents: is there a maximum count, time limit, or kill switch?
 - Email/SMS: are there caps and a test mode? Could one event trigger repeated sends?
+- Do outside calls have timeouts and bounded retries? *(E-28)*
+- Are cron and job endpoints protected from strangers? *(E-48)*
 
 ### 7. Dependencies *(VC-05)*
 - Do all packages exist, appear widely used, and look correctly spelled (no look-alikes)?
+- Are any pinned versions known to be vulnerable? (Running an audit tool needs the user's OK.) *(E-24)*
+
+### 7a. Privacy and deployment *(E-35, 45–47)*
+- Do logs or error reports include secrets or personal data?
+- Do dev, staging, and production use separate credentials?
+- Are production callback and webhook URLs correct (no localhost)?
+- Are cookies `Secure`/`HttpOnly`/`SameSite`, and are security headers set?
 
 ### 8. Recovery *(VC-07, 08, 13)*
 - Is there evidence of backups stored separately from production? (Usually **Not verified** from code alone: ask.)

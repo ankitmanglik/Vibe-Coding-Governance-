@@ -18,12 +18,14 @@ Answer each question. Tick it only if the answer is **yes**.
   | Customers or the business depend on it | 🔴 Level 3: engineering must own the launch |
 
 - [ ] **For Level 2 or 3: I know who my technical reviewer is**, and they've agreed.
+- [ ] **I've listed my app's features** using [Checklist E, Step 1](E-launch-checks-by-feature.md#step-1-which-items-apply-to-me): logins, payments, personal data, AI features, uploads, automations, or just a public website.
+  *Why: each feature brings its own launch checks. Knowing them now means you can ask the AI to build them in from the start, instead of fixing them at the end.*
 
 ## Safety nets
 
 - [ ] **My project has an "undo history"** (Git, or the platform's version history switched on).
   *Why: one person lost their whole app because the AI deleted it and there was no undo. (VC-02)*
-- [ ] **I'm working with practice data, not the real thing.**
+- [ ] **I'm working with practice data, not the real thing**, and the practice copy uses its own keys and database, separate from the live one. *(E-45)*
   *Why: an AI deleted a company's live database during a "code freeze". (VC-01)*
 - [ ] **I know where my passwords and keys will be kept**, and it's not in the chat.
   *Why: leaked keys let strangers read data and spend your money. (VC-15)*

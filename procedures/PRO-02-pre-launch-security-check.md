@@ -2,45 +2,101 @@
 
 **When:** Before a Tier 2 or 3 app is used by anyone outside the builder's team, and again after any major change.
 **Who:** The builder prepares; the technical reviewer verifies and signs off.
-**Controls:** SR-1 to SR-6, AS-1, AS-3, AS-4, AS-5, CL-1 to CL-3, EB-3
+**Controls:** SR-1 to SR-11, AS-1 to AS-5, CL-1 to CL-6, EB-2, EB-3, EB-7
 
 Record the result of each check as **Pass**, **Fail**, or **N/A** (with a reason). Any **Fail** blocks launch.
+
+**Which checks apply:** tags show the feature a check depends on (🗄️ saves data, 🔑 logins, 💳 payments, 👤 personal data, 🤖 AI features, 📎 uploads and links, ⏰ automations, 🚀 Tier 3 or high traffic). Untagged checks apply to every app. If the app doesn't have the feature, mark **N/A: no <feature>**. The builder's feature list from [Checklist E](../checklists/E-launch-checks-by-feature.md#step-1-which-items-apply-to-me) is the starting point; confirm it against the code. *(E-n)* numbers point to the plain-English version of each check.
+
+Before running any scanner, test suite, or load test, confirm with the builder what will run and where. Never run them against production.
 
 ## 1. Secrets *(VC-05, 13, 15, 20, 21, 22)*
 
 - [ ] Run a secret scanner over the whole repository and its history (for example GitHub secret scanning, `gitleaks`, or `trufflehog`). No live secrets found.
 - [ ] Open the live app in a browser, open the developer tools (F12), and search the page source and network requests for `key`, `secret`, `token`, `sk_`, `password`. Only publishable keys appear.
 - [ ] Every key used has the minimum permissions and a spending cap.
+- [ ] Any key that was ever exposed has been **rotated** (replaced), not just removed ([PRO-04](PRO-04-leaked-key-response.md)). *(E-19)*
+- [ ] Development, staging, and production use separate credentials and databases. *(E-45)*
 
 ## 2. Login *(VC-03, 04, 16, 19, 22, 28)*
 
 - [ ] Uses the platform's built-in authentication, not custom login code.
-- [ ] Every private page and every data request checks login **on the server**.
+- [ ] Every private page and every data request checks login **and permission** on the server, inside each protected endpoint. *(E-16)*
+- [ ] 🔑 Users cannot change their own role or the owner of a record (no self-assigned admin, no ownership transfer through a request). *(E-18)*
+- [ ] 🔑 Password-reset and magic links expire and work only once. Sessions expire; logout and revoked access take effect immediately. *(E-14, E-15)*
 - [ ] Sign-up, login, password reset, and one-time-code endpoints are rate limited.
 - [ ] A wrong password or code shows a generic error and reveals nothing else (check the network response, not just the screen).
 - [ ] Forms that change data have CSRF protection, or the framework's protection is confirmed on.
+- [ ] 🔑 Pages with personal data are never stored in shared caches (CDN or server caches vary by user, or are marked private / no-store). *(E-34)*
 
 ## 3. Data access *(VC-15, 16, 17, 18, 21)*
 
 - [ ] Row Level Security (or equivalent) is ON for every table.
 - [ ] Every access rule is limited to the owning user or a role; none are "allow all" without written justification.
+- [ ] 🗄️ Database views and privileged functions (for example `SECURITY DEFINER` functions, service-role calls) are audited too: they can bypass RLS. *(E-8)*
 - [ ] **Stranger test:** logged out, try every page and data address. Nothing private is visible.
-- [ ] **Neighbour test:** with two test accounts, user B cannot read or change user A's data, including by changing IDs in the web address or request.
+- [ ] **Neighbour test:** with two test accounts, user B cannot read or change user A's data, including by changing IDs in the web address or request. Repeat for **files**. *(E-17)*
+- [ ] 📎 👤 Storage buckets holding user files are private; download links are signed and expire. *(E-33)*
+
+## 3a. Input safety
+
+- [ ] 🗄️ All incoming data is validated on the server (type, length, allowed values), not only in the browser. *(E-7)*
+- [ ] 🗄️ All database queries are parameterized or use the ORM safely; no SQL built by joining user text. *(E-20)*
+- [ ] 🗄️ 🤖 User content and AI output are escaped or sanitized before being shown as HTML; AI output that triggers actions or links is validated. *(E-21)*
+- [ ] 📎 Uploads are restricted by type (checked on the server, not just the file name), size, and count; files are not executed, and any processing (image resizing, PDF parsing) is sandboxed or limited. *(E-22)*
+- [ ] 📎 Any feature that fetches a user-supplied URL blocks internal and private addresses (localhost, 10.x, 192.168.x, 169.254.169.254 cloud metadata) and limits redirects. *(E-23)*
+- [ ] Dependencies have been scanned (for example `npm audit`, `pip-audit`, Dependabot) and known vulnerabilities patched or accepted in writing. *(E-24)*
+
+## 3b. AI features 🤖
+
+- [ ] Any AI model or agent inside the app acts with the **current user's** permissions, never an admin or service key. Tools it can call enforce the same access checks as the rest of the app. *(E-25)*
+- [ ] Per-user request limits and usage quotas cap what one user (or bot) can spend. *(E-26)*
 
 ## 4. Money *(VC-20)*
 
 - [ ] Paid features are checked on the server. Changing something in the browser does not unlock them.
+- [ ] 💳 Prices, discounts, and coupon codes are calculated on the server from trusted records; the browser never sends the amount to charge. *(E-29)*
+- [ ] 💳 Payment webhooks verify the provider's signature and reject anything unsigned. *(E-30)*
+- [ ] 💳 Webhook handling is idempotent: duplicate, delayed, and out-of-order events don't double-grant or double-charge. *(E-31)*
+- [ ] 💳 Failed renewals, cancellations, refunds, and plan changes were tested in the provider's test mode and update access correctly. *(E-32)*
 
 ## 5. Runaway protection *(VC-11, 28)*
 
 - [ ] Every scheduled job, loop, or agent has a maximum run count or time and an off switch.
+- [ ] ⏰ Scheduled-job and webhook endpoints can't be triggered by strangers (secret or signature required), and failed background work is retried a bounded number of times or reported. *(E-48)*
+- [ ] Calls to outside services have timeouts and a bounded number of retries with back-off. *(E-28)*
+- [ ] 🔑 🤖 Sign-up, login, and expensive endpoints have request limits per user and per IP. *(E-26)*
 - [ ] Email/SMS sending has caps and was tested in sandbox mode.
-- [ ] Budget caps and alerts are set on all paid services.
+- [ ] Budget caps and alerts are set on all paid services, with a known emergency cut-off. *(E-27)*
 
 ## 6. Recovery *(VC-07, 08, 13)*
 
 - [ ] Backups exist, are stored outside the production account's reach, and one restore has been tested.
+- [ ] 📎 Uploaded files are backed up separately from database records. *(E-37)*
+- [ ] The restore test was done in an isolated environment and both data **and** files were verified, not just "the job succeeded". *(E-38)*
+- [ ] 🚀 Rollback to the previous release has been rehearsed, including whether the database schema and settings still work with the old version. *(E-50)*
 - [ ] The app's code is in Git and the latest version is pushed.
+
+## 6a. Privacy 👤
+
+- [ ] Logs and error reports redact passwords, keys, tokens, card data, and personal details. *(E-35)*
+- [ ] Retention is written down for records, files, and any search or AI indexes, and deleting a user removes all three. *(E-36)*
+
+## 6b. Reliability
+
+- [ ] 🗄️ List pages are paginated and common queries have indexes. *(E-9)*
+- [ ] 🗄️ Duplicate submissions and simultaneous edits can't create duplicate records or silently overwrite each other (unique constraints, idempotency keys, or version checks). *(E-10)*
+- [ ] 🗄️ Database connection pooling is configured and the expected traffic stays within connection limits. *(E-11)*
+- [ ] 🗄️ Migrations were run first on a staging database with realistic data. *(E-12)*
+- [ ] 🤖 ⏰ Outages, timeouts, and rate limits from outside services were simulated; the app shows a clear message and recovers. *(E-42)*
+- [ ] 🚀 A load test with realistic data volumes and traffic was run against a non-production environment. *(E-43)*
+- [ ] The test suite, type checks, linter, and a production build all pass. *(E-44)*
+
+## 6c. Deployment and monitoring
+
+- [ ] 🔑 💳 Production domains, auth callback/redirect URLs, payment webhook URLs, and environment settings point at production, not localhost or staging. *(E-46)*
+- [ ] HTTPS is enforced; cookies are `Secure`, `HttpOnly`, and `SameSite`; security headers (CSP, HSTS, X-Content-Type-Options, frame protection) are set. *(E-47)*
+- [ ] 🚀 Error tracking, uptime checks, and alerts are set up and go to a named person. *(E-49)*
 
 ## 7. Platform *(VC-17, 23)*
 

@@ -71,16 +71,24 @@ VC-31 is a reference entry (a forum directory), not an incident, so no control m
 | EB-4 | A human confirms destructive commands | VC-01, 07, 08, 09, 10, 14 |
 | EB-5 | Code freeze means no AI write access | VC-01 |
 | EB-6 | Infrastructure changes only by a technical owner | VC-07 |
+| EB-7 | Monitoring and rehearsed rollback | Pre-launch checklist (E-49, E-50) |
 | SR-1 | Security check before sharing or launch | VC-03, 04, 16, 21, 23 |
 | SR-2 | Every table has per-user access rules | VC-15, 18, 21 |
 | SR-3 | Test as a stranger and as another user | VC-16, 17, 28 |
 | SR-4 | Server-side login checks and CSRF protection | VC-04, 19, 22 |
 | SR-5 | Payment checks enforced on the server | VC-20 |
 | SR-6 | Re-check old projects after platform fixes | VC-17 |
+| SR-7 | Feature checks match what the app does | Pre-launch checklist ([Checklist E](../checklists/E-launch-checks-by-feature.md)) |
+| SR-8 | Treat everything users send as untrusted | Pre-launch checklist (E-7, 20–23) |
+| SR-9 | Payment messages are verified | VC-20; pre-launch checklist (E-29–32) |
+| SR-10 | AI features act as the user | Pre-launch checklist (E-25) |
+| SR-11 | Personal data private in files, caches, logs | Pre-launch checklist (E-33–36) |
 | CL-1 | Hard budget caps and alerts | VC-11 |
 | CL-2 | Limits and kill switch on automations | VC-11, 28 |
 | CL-3 | Sending caps and test mode for email | VC-28 |
 | CL-4 | A stop button that really works | VC-10 |
+| CL-5 | Per-user limits on anything that costs money | VC-11; pre-launch checklist (E-26) |
+| CL-6 | Timeouts and limited retries on outside calls | VC-11; pre-launch checklist (E-28) |
 | VO-1 | Small changes, one at a time | VC-02, 05, 06, 12, 30 |
 | VO-2 | Verify the AI's claims yourself | VC-01, 28 |
 | VO-3 | Describe and test the expected behaviour | VC-29 |
@@ -93,5 +101,7 @@ VC-31 is a reference entry (a forum directory), not an incident, so no control m
 | PL-4 | Check platform status before debugging | VC-24, 25, 27 |
 | PL-5 | Record where things live and who owns them | VC-26 |
 | PL-6 | Admin allowlist for third-party app permissions | VC-25 |
+
+Controls marked *pre-launch checklist* come from a community 50-item app pre-launch checklist rather than a logged incident; the *E-n* numbers point to [Checklist E](../checklists/E-launch-checks-by-feature.md).
 
 RT-1 (classify every project) and RT-4 (training before use) apply to all incidents: they are what makes the other controls happen.

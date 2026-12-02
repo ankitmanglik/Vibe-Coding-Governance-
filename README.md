@@ -23,7 +23,8 @@ Thirty public incidents show the same six failures repeating:
 1. Read [Best practices](guides/best-practices.md) (10 minutes).
 2. Read [How to run a vibe coding session](guides/structuring-a-vibe-coding-session.md).
 3. Use the [checklists](checklists/): A before you start, B every session, C before you share, D if something goes wrong.
-4. Unfamiliar word? See the [glossary](guides/glossary.md).
+4. Launching? [Checklist E](checklists/E-launch-checks-by-feature.md) shows which of 50 launch checks apply to the features you built (logins, payments, uploads, AI features...) so you can skip the rest.
+5. Unfamiliar word? See the [glossary](guides/glossary.md).
 
 **I'm adopting this for my organization**
 1. Adopt the [sample policy](sample-policies/) (fill in the blanks); the [policies](policies/) folder explains the reasoning behind each rule.
@@ -44,7 +45,8 @@ procedures/     Step-by-step
   PRO-01 New project setup             PRO-04 Leaked key response
   PRO-02 Pre-launch security check     PRO-05 Platform problems
   PRO-03 When an AI damages something
-checklists/     Plain-language checklists for non-technical builders (A-D)
+checklists/     Plain-language checklists for non-technical builders (A-D), plus
+                E: the 50 launch checks sorted by feature
 guides/         Best practices, session structure, glossary
 skills/         Claude skills
   safe-vibe-coding      Always-on guardrails while building

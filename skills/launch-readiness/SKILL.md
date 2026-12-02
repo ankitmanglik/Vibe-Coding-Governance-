@@ -11,16 +11,20 @@ Help the builder decide, honestly, whether their project is ready for other peop
 
 1. **Find the tier.** Ask what the app does, who will use it, and what data it touches. Map it to a tier (0–3) using `policies/POL-01`. If the answers suggest a higher tier than the user picked, say so kindly and explain why.
 
-2. **Run Checklist C** (`checklists/C-before-you-share.md`) with the user, one section at a time:
+2. **Find the features.** Using the table in `checklists/E-launch-checks-by-feature.md` (Step 1), ask which features the app has: logins, saves data, payments, personal data, AI features, uploads or links, automations. Where you can read the code, check their answers and point out any feature they missed (for example, "your app saves form entries, so the 🗄️ checks apply"). From then on, only walk them through checks that apply, and tell them which ones they can skip and why.
+
+3. **Run Checklist C** (`checklists/C-before-you-share.md`) with the user, one section at a time, skipping tagged items whose feature the app doesn't have:
    - Explain each test in plain words and how to do it (for example, how to open a private/incognito window).
    - Ask them to tell you the result. Don't mark something passed on their behalf.
    - Where you can inspect the code, offer to check items yourself, read-only, and report what you found.
 
-3. **Tier 2–3:** tell the user a technical reviewer must complete `procedures/PRO-02` and sign off. Offer to run the `vibe-security-review` skill to prepare findings for the reviewer.
+   - For each feature they have, add the 🙋 "You" items from Checklist E that aren't already in Checklist C. For 🧑‍💻 "Reviewer" items at Tier 0–1, offer to answer the item's **Ask the AI** question by reading the code, and say clearly that your answer is a starting point, not a sign-off.
 
-4. **Tier 3:** remind them that an engineering owner approves the release, and that AI tools don't deploy to production directly.
+4. **Tier 2–3:** tell the user a technical reviewer must complete `procedures/PRO-02` and sign off. Offer to run the `vibe-security-review` skill to prepare findings for the reviewer.
 
-5. **Give a verdict:**
+5. **Tier 3:** remind them that an engineering owner approves the release, and that AI tools don't deploy to production directly.
+
+6. **Give a verdict:**
    - ✅ **Ready** (every item passed for this tier)
    - ⚠️ **Ready after fixes** (list the fixes, smallest first)
    - ❌ **Not ready** (explain the blocking risks in plain words)
